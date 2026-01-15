@@ -77,17 +77,62 @@ def _load_multimed_german():
     return train, validation
 
 
+def _load_arabic_masc_dataset():
+    """
+    Load Arabic MASC dataset from local CSV files.
+
+    CSV structure:
+    - path: absolute path to FLAC file
+    - transcription: Arabic text
+    - duration: audio duration in seconds
+    """
+    import os
+
+    # Define paths
+    train_csv = "/mnt/fast/data/masc/validated_transcripts/train/train_30sec.csv"
+    val_csv = "/mnt/fast/data/masc/validated_transcripts/dev/dev_30sec.csv"
+
+    # Validate files exist
+    if not os.path.exists(train_csv):
+        raise FileNotFoundError(f"Training CSV not found: {train_csv}")
+    if not os.path.exists(val_csv):
+        raise FileNotFoundError(f"Validation CSV not found: {val_csv}")
+
+    # Load train split
+    train = load_dataset("csv", data_files=train_csv, split="train")
+    train = train.rename_column("transcription", "labels")
+    train = train.rename_column("path", "audio")
+    train = train.cast_column("audio", Audio(sampling_rate=16_000))
+    train = train.filter(lambda example: example["duration"] <= 30)
+
+    # Load validation split
+    validation = load_dataset("csv", data_files=val_csv, split="train")
+    validation = validation.rename_column("transcription", "labels")
+    validation = validation.rename_column("path", "audio")
+    validation = validation.cast_column("audio", Audio(sampling_rate=16_000))
+    validation = validation.filter(lambda example: example["duration"] <= 30)
+
+    # Validate both splits
+    _validate_dataset_split(train, "train")
+    _validate_dataset_split(validation, "validation")
+
+    return train, validation
+
+
 def load_train_val_data(dataset_cfg: Any):
     dataset_name = dataset_cfg.get("name")
-    if dataset_name not in ["librispeech_clean", "multimed_german"]:
-        raise ValueError(f"Dataset {dataset_name} not supported. Choose from 'librispeech_clean' or 'multimed_german'.")
-    
+    if dataset_name not in ["librispeech_clean", "multimed_german", "arabic_masc"]:
+        raise ValueError(f"Dataset {dataset_name} not supported. Choose from 'librispeech_clean', 'multimed_german', or 'arabic_masc'.")
+
     if dataset_name == "librispeech_clean":
         print("Loading LibriSpeech clean dataset (~120 GB)...")
         return _load_librispeech_dataset_clean()
     elif dataset_name == "multimed_german":
         print("Loading MultiMed German dataset (~5 GB)...")
         return _load_multimed_german()
+    elif dataset_name == "arabic_masc":
+        print("Loading Arabic MASC dataset from local CSV files...")
+        return _load_arabic_masc_dataset()
     else:
         raise ValueError(f"Dataset {dataset_name} not implemented.")
     

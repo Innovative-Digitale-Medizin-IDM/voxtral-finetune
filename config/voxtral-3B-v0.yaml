@@ -7,10 +7,10 @@ dataset:
   laguage: "de"
 
 training:
-  per_device_train_batch_size: 4
-  per_device_eval_batch_size:  4
+  per_device_train_batch_size: 1
+  per_device_eval_batch_size:  1
   learning_rate:             0.00001
-  gradient_accumulation_steps: 1
+  gradient_accumulation_steps: 4
   weight_decay:              0.01
   #label_smoothing_factor:    0.002
   warmup_steps:              500
