@@ -1,12 +1,14 @@
 from audiomentations import TimeStretch
 import numpy as np
 
+
 class LengthAwareTimeStretch(TimeStretch):
     """
     A TimeStretch that never stretches a clip past `max_duration_sec`.
     If the randomly chosen rate would make the clip longer than the limit
     we either (a) skip the transform altogether, or (b) pick a legal rate.
     """
+
     supports_multichannel = True
 
     def __init__(
@@ -28,8 +30,8 @@ class LengthAwareTimeStretch(TimeStretch):
             return
 
         duration = len(samples) / sample_rate
-        rate     = self.parameters["rate"]      
-        new_len  = duration / rate         
+        rate = self.parameters["rate"]
+        new_len = duration / rate
 
         if new_len <= self.max_duration_sec:
             return
@@ -38,7 +40,4 @@ class LengthAwareTimeStretch(TimeStretch):
             self.parameters["should_apply"] = False
         else:
             min_allowed_rate = max(duration / self.max_duration_sec, 1.0)
-            self.parameters["rate"] = np.random.uniform(
-                min_allowed_rate, self.max_rate
-            )
-            
+            self.parameters["rate"] = np.random.uniform(min_allowed_rate, self.max_rate)

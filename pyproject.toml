@@ -3,19 +3,20 @@ name = "voxtral-finetune"
 version = "0.1.0"
 description = "Voxtral Fine-Tuning Script for Transcription"
 readme = "README.md"
-authors = [
-    { name = "XXX", email = "YYY@ZZZ.ai" }
-]
+authors = [{ name = "XXX", email = "YYY@ZZZ.ai" }]
 requires-python = ">=3.12"
 dependencies = [
-    "audiomentations>=0.42.0",
-    "bitsandbytes>=0.46.1",
-    "datasets[audio]>=4.0.0",
-    "evaluate>=0.4.5",
-    "jiwer==3.1.0",
-    "mistral-common>=1.8.3",
-    "tensorboard>=2.20.0",
-    "transformers[torch]>=4.54.0",
+  "accelerate>=1.12.0",
+  "audiomentations>=0.42.0",
+  "bitsandbytes>=0.46.1",
+  "datasets[audio]>=4.0.0",
+  "evaluate>=0.4.5",
+  "jiwer==3.1.0",
+  "mistral-common>=1.8.3",
+  "tensorboard>=2.20.0",
+  "transformers>=4.54.0",
+  "wandb",
+  "whisper-normalizer>=0.1.12",
 ]
 
 [project.scripts]
