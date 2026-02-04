@@ -23,6 +23,8 @@ from voxtral_finetune.dataset import load_train_val_data
 from voxtral_finetune.utils import get_abs_project_root_path
 
 
+os.environ["WANDB_DIR"] = "/root/wandb"
+
 CUSTOM_AUGMENTATIONS = {
     "LengthAwareTimeStretch": "voxtral_finetune.augmentations",
 }
@@ -144,7 +146,9 @@ def train(cfg: Any, config_name: str) -> None:
         cfg.get("model", {}).get("pretrained", "")
     )
     model = AutoModel.from_pretrained(
-        cfg.get("model", {}).get("pretrained", ""), torch_dtype=torch.bfloat16
+        cfg.get("model", {}).get("pretrained", ""),
+        torch_dtype=torch.bfloat16,
+        device_map="auto",
     )
 
     args = Seq2SeqTrainingArguments(
@@ -152,6 +156,7 @@ def train(cfg: Any, config_name: str) -> None:
             "output_dir",
             os.path.join(get_abs_project_root_path(), f"weights/{config_name}/"),
         ),
+        run_name=config_name,
         per_device_train_batch_size=cfg["training"]["per_device_train_batch_size"],
         per_device_eval_batch_size=cfg["training"]["per_device_eval_batch_size"],
         gradient_accumulation_steps=cfg["training"]["gradient_accumulation_steps"],
@@ -169,7 +174,7 @@ def train(cfg: Any, config_name: str) -> None:
         remove_unused_columns=False,
         logging_steps=cfg["training"].get("logging_steps", 25),
         label_smoothing_factor=cfg["training"].get("label_smoothing_factor", 0),
-        report_to=["tensorboard"],
+        report_to=["tensorboard", "wandb"],
         metric_for_best_model=cfg["training"].get("metric_for_best_model"),
         greater_is_better=cfg["training"].get("greater_is_better"),
         dataloader_num_workers=cfg["training"].get("dataloader_num_workers"),
@@ -198,8 +203,10 @@ def train(cfg: Any, config_name: str) -> None:
         compute_metrics=compute_metrics,
     )
 
+    trainer.evaluate()
     print("Starting training...")
-    trainer.train()
+    resume_from = cfg["training"].get("resume_from_checkpoint")
+    trainer.train(resume_from_checkpoint=resume_from)
 
 
 def _build_wer_fn(processor, wer_metric):
